@@ -16,6 +16,11 @@
 4. For manual installs, replace the complete integration directory.
 5. In browser network tools, confirm the versioned `backup-checkup-panel` module returns HTTP 200.
 
+For 3.0.11, the working module URL ends in `backup-checkup-panel-3.0.11-r2.js`
+and defines `backup-checkup-panel-v3-0-11-r2`. If an `r1` module is still shown,
+replace the complete integration directory, restart Home Assistant, and reload
+the browser or Companion App.
+
 The integration continues monitoring even if the panel fails to render.
 
 ## No backups or backup manager unavailable
@@ -96,7 +101,10 @@ Stable codes include:
 
 - `home_assistant_memory_limit`: virtual address-space limit reached,
 - `home_assistant_file_limit`: file-size boundary reached,
-- `home_assistant_permission_denied`: temporary configuration is not accessible,
+- `home_assistant_permission_denied`: the temporary configuration or runtime log
+  is not accessible; runner 3.0.11 prepares the runtime log for the unprivileged
+  sandbox user. Refresh the App Store, rebuild or reinstall the current runner,
+  and confirm `runner initialized version=3.0.11` in its log,
 - `home_assistant_runtime_missing`: Home Assistant Python module missing from the image,
 - `home_assistant_cli_incompatible`: unsupported startup option,
 - `home_assistant_start_timeout`: instance did not become ready,
@@ -125,4 +133,3 @@ Restart, reproduce the issue, and remove debug logging afterward.
 ## Preparing a bug report
 
 Include BackupCheckup version, Home Assistant version, installation type, exact steps, relevant sanitized logs, and diagnostics. Never publish backups, passwords, Emergency Kit data, or unredacted configuration.
-
