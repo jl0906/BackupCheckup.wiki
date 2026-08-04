@@ -60,8 +60,8 @@ Yes. HACS updates the integration; the App Store updates the app from the defaul
 
 Runner 3.0.10 could create its temporary startup log under the controller user,
 preventing the unprivileged Home Assistant process from opening it. This is fixed
-in 3.0.11. Refresh the App Store, rebuild or reinstall the runner, and verify the
-3.0.11 version line before retrying the test.
+in 3.0.11. Refresh the App Store, rebuild or reinstall the current runner, and
+verify the 3.0.12 version line before retrying the test.
 
 ## How much temporary space is needed?
 
