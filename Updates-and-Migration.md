@@ -27,6 +27,23 @@ The runner is read from `runtime_runner` on the default branch. After a reposito
 
 The runner version should match the integration.
 
+## Release 3.0.11
+
+3.0.11 fixes a Runtime Runner startup failure that could end with
+`home_assistant_permission_denied`. The runner now creates the temporary Home
+Assistant log for the unprivileged sandbox UID/GID before starting the isolated
+process. Existing integration configuration, entities, and stored analysis data
+remain compatible.
+
+The release also corrects the frontend component registration and publishes it
+under the new `3.0.11-r2` asset URL. This prevents Home Assistant or the browser
+from reusing the broken cached 3.0.11 panel module.
+
+Both components must be updated independently: install BackupCheckup 3.0.11
+through HACS, then refresh the App Store and rebuild or reinstall the 3.0.11
+runner. Confirm `runner initialized version=3.0.11` before repeating the runtime
+test.
+
 ## Rollback
 
 1. Download the desired older release.
