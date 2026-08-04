@@ -27,6 +27,26 @@ The runner is read from `runtime_runner` on the default branch. After a reposito
 
 The runner version should match the integration.
 
+## Release 3.0.12
+
+3.0.12 repairs the sidebar panel delivered by HACS. The published 3.0.11 Git
+tag still contained the 3.0.10 JavaScript custom-element name, even though the
+backend registered a 3.0.11 component. Because release tags are immutable
+installation sources, a corrected file on the default branch could not repair
+an existing 3.0.11 installation.
+
+The frontend now uses the synchronized component and asset
+`backup-checkup-panel-3.0.12-r1.js`. A CI check prevents future releases when
+the manifest, backend registration, and JavaScript component name disagree. A
+runtime render probe also loads and renders the panel during validation instead
+of relying on syntax checks alone. Existing configuration, entities, and stored
+analysis data remain compatible.
+
+Install the integration from the new `v3.0.12` release tag, restart Home
+Assistant completely, and reload the browser or Companion App. Update the
+optional runner separately through the App Store and confirm
+`runner initialized version=3.0.12`.
+
 ## Release 3.0.11
 
 3.0.11 fixes a Runtime Runner startup failure that could end with
@@ -35,14 +55,9 @@ Assistant log for the unprivileged sandbox UID/GID before starting the isolated
 process. Existing integration configuration, entities, and stored analysis data
 remain compatible.
 
-The release also corrects the frontend component registration and publishes it
-under the new `3.0.11-r2` asset URL. This prevents Home Assistant or the browser
-from reusing the broken cached 3.0.11 panel module.
-
-Both components must be updated independently: install BackupCheckup 3.0.11
-through HACS, then refresh the App Store and rebuild or reinstall the 3.0.11
-runner. Confirm `runner initialized version=3.0.11` before repeating the runtime
-test.
+The published 3.0.11 tag contains a mismatched frontend component and should be
+replaced with 3.0.12. The Runtime Runner permission fix itself remains included
+in all newer versions.
 
 ## Rollback
 
