@@ -56,6 +56,13 @@ Restored Home Assistant has loopback only in a separate network namespace. It re
 
 Yes. HACS updates the integration; the App Store updates the app from the default repository branch. Check the version line after updates.
 
+## Why does the runner report `home_assistant_permission_denied`?
+
+Runner 3.0.10 could create its temporary startup log under the controller user,
+preventing the unprivileged Home Assistant process from opening it. This is fixed
+in 3.0.11. Refresh the App Store, rebuild or reinstall the runner, and verify the
+3.0.11 version line before retrying the test.
+
 ## How much temporary space is needed?
 
 At least the backup download plus reserve. Deep verification additionally extracts the database. The runner needs space for the archive and extracted Home Assistant configuration.
@@ -63,4 +70,3 @@ At least the backup download plus reserve. Deep verification additionally extrac
 ## Can checks run in parallel?
 
 No. BackupCheckup prevents overlapping integrity and runtime tests. A cooldown also limits repeated manual downloads.
-
