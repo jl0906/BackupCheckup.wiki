@@ -50,6 +50,10 @@ The optional runner does not mount production configuration. The verified archiv
 
 The controller needs `NET_ADMIN` and `SYS_ADMIN` only for namespace creation. Those capabilities are removed before restored Home Assistant starts. The runner has no host network, Docker socket, or Home Assistant API access.
 
+Starting with 3.0.11, the temporary Home Assistant log is created with ownership
+and mode restricted to the unprivileged sandbox account. This allows the child
+process to write its startup log without widening access to other users.
+
 ## Limits of the evidence
 
 A valid archive may still depend on unavailable external systems. A successful runtime start does not prove that MQTT, an external database, cloud accounts, radio hardware, or replacement hardware will work after a disaster. BackupCheckup combines technical evidence with preparedness guidance, but a full restore on separate hardware remains the strongest test.
@@ -57,4 +61,3 @@ A valid archive may still depend on unavailable external systems. A successful r
 ## Reporting a security issue
 
 Never attach a backup or unredacted configuration to a public issue. Use the repository Security Policy and provide only version information, reproducible steps, sanitized diagnostics, and stable error codes.
-
