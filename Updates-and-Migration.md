@@ -25,7 +25,22 @@ The runner is read from `runtime_runner` on the default branch. After a reposito
 3. restart the app,
 4. check its version line.
 
-The runner version should match the integration.
+The runner has its own version line and does not need to match the integration.
+Update it only when the BackupCheckup release notes explicitly require a newer
+runner or protocol.
+
+## Release 3.0.14
+
+BackupCheckup 3.0.14 moves the runner's archive, extraction, and startup-time
+limits from the Home Assistant app configuration into a conditional **Runtime
+Runner** section in the BackupCheckup panel. Runner 2 receives the limits
+with each test and still applies immutable safety ranges locally.
+
+This release introduces runner protocol 2 and therefore requires one final app
+update to runner 2. From this point onward, integration-only releases do not
+require a runner update unless their release notes explicitly say otherwise.
+Existing monitoring configuration, entity IDs, and stored analysis remain
+compatible.
 
 ## Release 3.0.13
 
