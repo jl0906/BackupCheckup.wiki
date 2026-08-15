@@ -102,14 +102,18 @@ The **manual verification cooldown** is also shown in this section. Automatic ch
 
 Notifications are not repeated at every poll. BackupCheckup sends again only when the problem set changes.
 
-## Runtime Runner options
+## Runtime Runner settings
 
-These values are configured in the Home Assistant app, not in the integration options:
+When a compatible runner has been discovered, the BackupCheckup panel shows a
+separate **Runtime Runner** section under **Settings**. The section is hidden when
+no runner is present. Saving sends these limits with each future test; restarting
+the app is not required.
 
-| Option | Default | Range | Explanation |
+| Setting | Default | Range | Explanation |
 | --- | ---: | ---: | --- |
-| `maximum_archive_gb` | 50 GB | 1–2048 GB | Maximum size of the internally uploaded, already verified archive. |
-| `maximum_expanded_gb` | 250 GB | 1–8192 GB | Hard limit for the temporary extracted configuration. |
-| `runtime_timeout_minutes` | 20 min | 2–60 min | Maximum wait for the isolated Home Assistant instance to become ready. |
+| Maximum runner archive | 50 GB | 1–2048 GB | Maximum size of the internally uploaded, already verified archive. |
+| Maximum runner expanded size | 250 GB | 1–8192 GB | Hard limit for the temporary extracted configuration. |
+| Runner startup timeout | 20 min | 2–60 min | Maximum wait for the isolated Home Assistant instance to become ready. |
 
-Only one runtime test can run at a time. See [[Runtime-Runner]] for details.
+Runner 2 still enforces these ranges independently. Only one runtime test can
+run at a time. See [[Runtime-Runner]] for details.
