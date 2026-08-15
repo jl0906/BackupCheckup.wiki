@@ -1,4 +1,4 @@
-**BackupCheckup 3.0.12**
+**BackupCheckup 3.0.13**
 
 - [[Home]]
 - [[Installation]]
