@@ -61,11 +61,19 @@ Yes. HACS updates the integration; the App Store updates the app from the defaul
 Runner 3.0.10 could create its temporary startup log under the controller user,
 preventing the unprivileged Home Assistant process from opening it. This is fixed
 in 3.0.11. Refresh the App Store, rebuild or reinstall the current runner, and
-verify the 3.0.12 version line before retrying the test.
+verify the 3.0.13 version line before retrying the test.
 
 ## How much temporary space is needed?
 
 At least the backup download plus reserve. Deep verification additionally extracts the database. The runner needs space for the archive and extracted Home Assistant configuration.
+
+## Why is the runner shown as almost as large as Home Assistant?
+
+The runner container uses the full Home Assistant runtime as its base so it can
+perform a realistic isolated startup test. The displayed image size is therefore
+similar, but it is not evidence that a backup remains stored. Temporary backup
+data lives below `/run/backup-checkup-runtime`; 3.0.12 verifies normal deletion
+and automatically removes abandoned runs after ten minutes.
 
 ## Can checks run in parallel?
 
