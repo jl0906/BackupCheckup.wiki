@@ -54,14 +54,16 @@ Restored Home Assistant has loopback only in a separate network namespace. It re
 
 ## Must the runner be updated separately?
 
-Yes. HACS updates the integration; the App Store updates the app from the default repository branch. Check the version line after updates.
+Only when the release notes require it. HACS and the App Store remain separate
+update paths, but runner 2 has an independent version and can be reused by
+later integration releases while protocol 2 remains compatible.
 
 ## Why does the runner report `home_assistant_permission_denied`?
 
 Runner 3.0.10 could create its temporary startup log under the controller user,
 preventing the unprivileged Home Assistant process from opening it. This is fixed
 in 3.0.11. Refresh the App Store, rebuild or reinstall the current runner, and
-verify the 3.0.13 version line before retrying the test.
+verify the current runner version line before retrying the test.
 
 ## How much temporary space is needed?
 
