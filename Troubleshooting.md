@@ -16,8 +16,8 @@
 4. For manual installs, replace the complete integration directory.
 5. In browser network tools, confirm the versioned `backup-checkup-panel` module returns HTTP 200.
 
-For 3.0.12, the working module URL ends in `backup-checkup-panel-3.0.12-r1.js`
-and defines `backup-checkup-panel-v3-0-12-r1`. If a 3.0.11 module is still
+For 3.0.13, the working module URL ends in `backup-checkup-panel-3.0.13-r1.js`
+and defines `backup-checkup-panel-v3-0-13-r1`. If an older module is still
 shown, replace the complete integration directory, restart Home Assistant, and
 reload the browser or Companion App.
 
@@ -104,7 +104,7 @@ Stable codes include:
 - `home_assistant_permission_denied`: the temporary configuration or runtime log
   is not accessible; runner 3.0.11 and newer prepare the runtime log for the
   unprivileged sandbox user. Refresh the App Store, rebuild or reinstall the
-  current runner, and confirm `runner initialized version=3.0.12` in its log,
+  current runner, and confirm `runner initialized version=3.0.13` in its log,
 - `home_assistant_runtime_missing`: Home Assistant Python module missing from the image,
 - `home_assistant_cli_incompatible`: unsupported startup option,
 - `home_assistant_start_timeout`: instance did not become ready,
@@ -113,9 +113,29 @@ Stable codes include:
 
 Increase app limits only when backup size and host resources justify it.
 
+## Runner storage appears too large
+
+First distinguish the container image size from writable runtime data. A large
+image is expected because the runner includes the Home Assistant runtime. After
+a completed test, the log should contain `run deleted`. Version 3.0.12 also logs
+`stale run deleted` when its ten-minute reaper removes an abandoned run.
+
+Any `cleanup_failed` entry means removal could not be confirmed. Restarting the
+runner clears its non-persistent runtime root before accepting another test. If
+the error returns, retain the sanitized log and report it; do not publish the
+uploaded backup or extracted files.
+
 ## Unexpected Health Score
 
 Inspect `sensor.backup_checkup_health_score` attributes. `raw_deductions` shows every signal, `deductions` the applied values, and `suppressed_correlated_deductions` symptoms not counted twice.
+
+## Thread-safety warning during adaptive polling
+
+The warning `hass.async_create_task from a thread other than the event loop` in
+`coordinator.py` identifies the 3.0.12 adaptive backup-state listener. Upgrade
+the integration to 3.0.13 and restart Home Assistant completely. The listener
+is marked as an event-loop `@callback` in 3.0.13; changing polling options or
+disabling the runner is not required.
 
 ## Debug logging
 
