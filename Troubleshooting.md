@@ -16,8 +16,8 @@
 4. For manual installs, replace the complete integration directory.
 5. In browser network tools, confirm the versioned `backup-checkup-panel` module returns HTTP 200.
 
-For 3.0.13, the working module URL ends in `backup-checkup-panel-3.0.13-r1.js`
-and defines `backup-checkup-panel-v3-0-13-r1`. If an older module is still
+For 3.0.14, the working module URL ends in `backup-checkup-panel-3.0.14-r1.js`
+and defines `backup-checkup-panel-v3-0-14-r1`. If an older module is still
 shown, replace the complete integration directory, restart Home Assistant, and
 reload the browser or Companion App.
 
@@ -95,7 +95,8 @@ Enable mobile notifications and select at least one enabled Companion App `notif
 
 ## Runner test fails
 
-Check the version line first. A HACS update does not update the app. The log must show the expected runner version.
+Check protocol compatibility first. BackupCheckup 3.0.14 requires runner 2;
+later integration versions may continue using that runner unchanged.
 
 Stable codes include:
 
@@ -104,14 +105,16 @@ Stable codes include:
 - `home_assistant_permission_denied`: the temporary configuration or runtime log
   is not accessible; runner 3.0.11 and newer prepare the runtime log for the
   unprivileged sandbox user. Refresh the App Store, rebuild or reinstall the
-  current runner, and confirm `runner initialized version=3.0.13` in its log,
+  current runner, and confirm `runner initialized version=2` in its log,
 - `home_assistant_runtime_missing`: Home Assistant Python module missing from the image,
 - `home_assistant_cli_incompatible`: unsupported startup option,
 - `home_assistant_start_timeout`: instance did not become ready,
 - `home_assistant_exited`: another early process exit,
 - `sandbox_preflight_failed`: privilege separation could not be confirmed.
 
-Increase app limits only when backup size and host resources justify it.
+Increase the limits in **BackupCheckup → Settings → Runtime Runner** only when
+backup size and host resources justify it. The section appears only when the
+runner has been detected.
 
 ## Runner storage appears too large
 
