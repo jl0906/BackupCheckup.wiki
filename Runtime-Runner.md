@@ -20,7 +20,7 @@ The App Store reads `runtime_runner` from the repository's default branch, not f
 The app log must show the expected version, for example:
 
 ```text
-runner initialized version=3.0.13 isolation_available=True
+runner initialized version=2 isolation_available=True
 ```
 
 ## Runtime-test sequence
@@ -49,7 +49,8 @@ integration reads them, and the complete runtime root is cleared whenever the
 runner starts. Starting with 3.0.12, deletion errors are reported instead of
 being ignored, and a background reaper removes abandoned runs after ten minutes.
 
-Persistent `/data` contains only the app options, API token, and TLS identity.
+Persistent `/data` contains only the API token and TLS identity. Runner 2 no
+longer stores or reads app options.
 
 ## Security model
 
@@ -66,7 +67,12 @@ Persistent `/data` contains only the app options, API token, and TLS identity.
 
 The controller needs `NET_ADMIN` and `SYS_ADMIN` only to create and initialize the network namespace. These capabilities are not inherited by restored Home Assistant.
 
-## Options
+## Settings
+
+Starting with BackupCheckup 3.0.14 and runner 2, these settings are managed
+in the BackupCheckup sidebar panel under **Settings → Runtime Runner**. This
+section is visible only after a runner has been discovered. Values are sent for
+each new test, so changing them does not require an app restart.
 
 | Option | Default | Range | Purpose |
 | --- | ---: | ---: | --- |
@@ -90,8 +96,11 @@ Stable error codes distinguish memory limit, file limit, permission failure, mis
 
 ## Updating
 
-The integration and runner use separate update paths. A HACS update does not replace the app. Verify the runner version in its log after every runner update.
+The integration and runner use separate update paths and independent versions.
+A HACS update does not replace the app, but the runner no longer needs an update
+for every integration release. Update it only when the release notes name a new
+runner or protocol version.
 
-For 3.0.13, refresh the App Store and rebuild or reinstall the runner from the
-current default branch. Updating only the HACS integration leaves an older
-runner image installed.
+BackupCheckup 3.0.14 requires a one-time update to runner 2 because it moves
+the limits into the integration and introduces protocol 2. Future integration
+updates can continue using runner 2 until a runner change is announced.
