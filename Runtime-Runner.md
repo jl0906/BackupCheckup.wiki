@@ -20,7 +20,7 @@ The App Store reads `runtime_runner` from the repository's default branch, not f
 The app log must show the expected version, for example:
 
 ```text
-runner initialized version=3.0.12 isolation_available=True
+runner initialized version=3.0.13 isolation_available=True
 ```
 
 ## Runtime-test sequence
@@ -34,6 +34,22 @@ runner initialized version=3.0.12 isolation_available=True
 7. An internal readiness probe waits for the temporary HTTP endpoint.
 8. The process stops and the upload, configuration, password, and logs are removed.
 9. Only bounded, signed evidence is returned to the integration.
+
+## Storage lifecycle
+
+The runner image is based on the full Home Assistant runtime so it can test the
+backup with the installed Home Assistant environment. Its displayed container
+image size can therefore be close to the Home Assistant image size. This image
+size is not a retained copy of a tested backup.
+
+Uploaded archives and extracted configurations are stored only below
+`/run/backup-checkup-runtime`, never in persistent `/data`. They are removed at
+the end of every test, the remaining small result files are deleted after the
+integration reads them, and the complete runtime root is cleared whenever the
+runner starts. Starting with 3.0.12, deletion errors are reported instead of
+being ignored, and a background reaper removes abandoned runs after ten minutes.
+
+Persistent `/data` contains only the app options, API token, and TLS identity.
 
 ## Security model
 
@@ -76,6 +92,6 @@ Stable error codes distinguish memory limit, file limit, permission failure, mis
 
 The integration and runner use separate update paths. A HACS update does not replace the app. Verify the runner version in its log after every runner update.
 
-For 3.0.12, refresh the App Store and rebuild or reinstall the runner from the
+For 3.0.13, refresh the App Store and rebuild or reinstall the runner from the
 current default branch. Updating only the HACS integration leaves an older
 runner image installed.
