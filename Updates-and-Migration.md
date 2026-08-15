@@ -27,6 +27,19 @@ The runner is read from `runtime_runner` on the default branch. After a reposito
 
 The runner version should match the integration.
 
+## Release 3.0.13
+
+3.0.13 fixes a Home Assistant thread-safety violation in adaptive polling. The
+native backup state listener is now explicitly marked as an event-loop
+`@callback`, so coordinator state changes and adaptive refresh task creation no
+longer run from an executor thread. A CI regression check enforces this rule for
+callbacks registered with `async_track_state_change_event`.
+
+Existing configuration, entities, stored analysis, runner cleanup behavior, and
+runtime-test results remain compatible. Install the integration from the new
+`v3.0.13` release, restart Home Assistant completely, then update the optional
+runner separately and confirm `runner initialized version=3.0.13`.
+
 ## Release 3.0.12
 
 3.0.12 repairs the sidebar panel delivered by HACS. The published 3.0.11 Git
@@ -41,6 +54,12 @@ the manifest, backend registration, and JavaScript component name disagree. A
 runtime render probe also loads and renders the panel during validation instead
 of relying on syntax checks alone. Existing configuration, entities, and stored
 analysis data remain compatible.
+
+Runner storage cleanup is hardened in the same release. Deletion failures are
+no longer suppressed, and abandoned uploads or terminal run directories are
+removed by a ten-minute background reaper. The runner image remains comparable
+in size to Home Assistant because it contains the Home Assistant runtime; this
+is separate from temporary backup storage.
 
 Install the integration from the new `v3.0.12` release tag, restart Home
 Assistant completely, and reload the browser or Companion App. Update the
