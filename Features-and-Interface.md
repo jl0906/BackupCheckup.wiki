@@ -62,7 +62,7 @@ It calculates size trend, average comparable size, longest observed gap, automat
 
 The structural phase:
 
-1. checks expected size and free temporary storage,
+1. checks expected size and free space in the staging directory,
 2. downloads the selected copy,
 3. calculates SHA-256,
 4. decrypts protected backups with credentials supplied by Home Assistant,
