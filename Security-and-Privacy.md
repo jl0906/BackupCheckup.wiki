@@ -7,12 +7,13 @@ BackupCheckup monitors and verifies backups but never changes them. It does not 
 ## Structural verification
 
 - downloads only through Home Assistant's native backup interfaces,
-- uses a private temporary workspace,
+- uses a private staging directory with restrictive permissions (`.cache/backup_checkup` below the configuration directory by default, which Home Assistant excludes from its own backups; a custom directory is validated but not excluded automatically),
+- refuses to stage data while the native backup manager is creating, receiving, or restoring a backup,
 - applies fixed download, expanded-size, metadata, member-count, timeout, and free-space limits,
 - rejects absolute paths, traversal, unsafe links, device objects, and other unsafe archive entries,
 - completely reads every regular file,
 - extracts only what is required for optional database verification,
-- cleans temporary data after success, failure, or cancellation,
+- cleans staged data after success, failure, or cancellation, and removes the automatic staging directory when the integration is deleted,
 - creates a Repair if cleanup cannot be confirmed.
 
 Only small evidence such as status, time, counts, SHA-256, and stable error codes is retained.
@@ -53,6 +54,10 @@ The controller needs `NET_ADMIN` and `SYS_ADMIN` only for namespace creation. Th
 Starting with 3.0.11, the temporary Home Assistant log is created with ownership
 and mode restricted to the unprivileged sandbox account. This allows the child
 process to write its startup log without widening access to other users.
+
+Backup uploads and extracted configurations remain in the non-persistent runtime
+root and are never written to `/data`. Version 3.0.12 verifies deletion, reports
+cleanup failures, and removes abandoned runs automatically after ten minutes.
 
 ## Limits of the evidence
 
