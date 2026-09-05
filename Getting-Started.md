@@ -20,7 +20,7 @@ The policy does not create backups. It only determines when BackupCheckup report
 - **Automatic:** every newly detected regular backup is structurally verified once.
 - **Deep verification:** automatic structural verification plus an integrity check of the included Home Assistant SQLite database.
 
-Start with **Manual** on resource-constrained systems. A complete check downloads the backup to private temporary storage and reads every archive.
+Start with **Manual** on resource-constrained systems. A complete check downloads the backup to a private staging directory on the data disk (`.cache/backup_checkup` in the configuration directory, or a directory you choose) and reads every archive.
 
 ## 4. Configure presentation and notifications
 
@@ -37,7 +37,7 @@ Press **Check backup protection** on the Recovery page or use `button.backup_che
 Without the runner, the check performs:
 
 1. selection of an available copy of the newest regular backup,
-2. download to private temporary storage,
+2. download to the private staging directory,
 3. decryption when Home Assistant supplies the required password,
 4. validation of metadata and all nested archives,
 5. complete reading of every contained regular file,
