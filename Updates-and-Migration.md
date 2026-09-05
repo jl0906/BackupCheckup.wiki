@@ -128,10 +128,6 @@ in all newer versions.
 
 Keep the BackupCheckup config entry to preserve entity IDs and dashboard references. Newer optional stored fields can be ignored by older releases and never modify Home Assistant backups.
 
-## Release 3.0.10
-
-3.0.10 is an organizational release based on 3.0.9. User documentation moved from the repository into this Wiki. The README now contains only the product summary, HACS installation, runner note, and canonical Wiki link. Runtime and security fixes from 3.0.9 remain included.
-
 ## Problem after an update
 
 Check:
