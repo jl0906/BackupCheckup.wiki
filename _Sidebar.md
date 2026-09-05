@@ -1,4 +1,4 @@
-**BackupCheckup 3.0.14**
+**BackupCheckup 3.1.0**
 
 - [[Home]]
 - [[Installation]]
@@ -13,3 +13,4 @@
 - [[Troubleshooting]]
 - [[FAQ]]
 - [[Updates & Migration|Updates-and-Migration]]
+
