@@ -26,7 +26,7 @@ Yes, when Home Assistant supplies the matching password. BackupCheckup does not 
 
 ## Where does verification run?
 
-Structural checking runs in private temporary storage on the Home Assistant instance. Runtime checking runs in the optional app. Temporary data is removed afterward.
+Structural checking runs in a private staging directory on the Home Assistant instance. Since 3.1.0 this is `.cache/backup_checkup` inside the configuration directory by default, which lives on the persistent data disk and is excluded from Home Assistant backups. An optional setting can point it at any other directory. Runtime checking runs in the optional app. Staged data is removed afterward.
 
 ## Why are many entities disabled?
 
