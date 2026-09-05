@@ -81,10 +81,14 @@ Technical app-update snapshots are recognized separately. They do not affect age
 | --- | --- | --- | --- |
 | Manual | No | No | Lowest load; checks run on demand. |
 | Automatic | Yes | No | Fully reads every newly detected regular backup once. |
-| Deep verification | Yes | Yes | Adds SQLite verification and requires more time and temporary storage. |
+| Deep verification | Yes | Yes | Adds SQLite verification and requires more time and staging space. |
 | Custom | Stored individual values | Stored individual values | Appears when panel settings use a non-preset combination. |
 
 The **manual verification cooldown** is also shown in this section. Automatic checks use a bounded retry and backoff mechanism for controlled temporary failures.
+
+| Option | Default | Explanation |
+| --- | --- | --- |
+| Verification staging directory | Empty (automatic) | Absolute path of a directory that receives the private working copy during a check. Empty selects `.cache/backup_checkup` inside the Home Assistant configuration directory, which lives on the persistent data disk and is excluded from Home Assistant backups. A custom directory must exist, be writable, and must not be the configuration root, `.storage`, `backups`, or `tmp_backups`; it is not excluded from backups automatically. The directory needs room for a complete copy of the largest backup plus a reserve of 1–10 GB. |
 
 ## Presentation, privacy, and notifications
 
