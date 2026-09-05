@@ -29,6 +29,32 @@ The runner has its own version line and does not need to match the integration.
 Update it only when the BackupCheckup release notes explicitly require a newer
 runner or protocol.
 
+## Release 3.1.0
+
+3.1.0 fixes structural verification on Home Assistant OS aborting with
+`insufficient_free_space` although the data disk has ample room. Earlier
+releases staged the working copy in the Core container's `/tmp`, which Home
+Assistant OS mounts as a RAM-backed tmpfs of roughly half the installed memory.
+Verification copies are now staged in `.cache/backup_checkup` inside the
+configuration directory on the persistent data partition. Home Assistant
+excludes `.cache/*` from its own backups, so a backup created during a running
+check never contains the working copy.
+
+New in this release:
+
+- the optional **Verification staging directory** setting (setup assistant,
+  options flow, and panel) for placing the working copy on any other disk,
+- verification is refused while the native backup manager is busy,
+- diagnostics show staging capacity without exposing the path,
+- the free-space reserve is capped at 10 GB on large disks.
+
+The config entry schema moves to version 16 and migrates automatically. Stale
+verification data left in `/tmp` by earlier releases is swept once on the first
+start after the update.
+
+**Runner compatibility:** the minimum compatible Runtime Runner remains **2**.
+No runner update is required for 3.1.0.
+
 ## Release 3.0.14
 
 BackupCheckup 3.0.14 moves the runner's archive, extraction, and startup-time
