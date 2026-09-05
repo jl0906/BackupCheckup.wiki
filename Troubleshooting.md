@@ -51,7 +51,9 @@ Metadata, an outer or inner archive, a file, or the SQLite check failed. Keep th
 
 ### `unreadable`
 
-Download or opening failed. Check reachability, permissions, free temporary storage, and the native storage agent. This result does not necessarily prove archive corruption.
+Download or opening failed. Check reachability, permissions, free space in the verification staging directory, and the native storage agent. This result does not necessarily prove archive corruption.
+
+The code `temporary_storage_unavailable` means the private working directory could not be created inside the staging directory. Check that the configured staging directory still exists and is writable, or clear the setting to return to the automatic location.
 
 ### `valid_with_warnings`
 
@@ -64,14 +66,18 @@ A safety boundary stopped the check. Common codes:
 - `download_size_limit`: confirm expected size, then increase the download limit if justified,
 - `expanded_size_limit`: investigate unexpected expansion,
 - `archive_member_limit` or `metadata_size_limit`: investigate unusual archive structure and create a new backup,
-- `insufficient_free_space`: free temporary storage or disable database verification,
+- `insufficient_free_space`: the verification staging directory cannot hold a complete copy of the backup plus a safety reserve (1 GB up to 10 GB, depending on disk size). Free space on that disk, point the **Verification staging directory** at a larger disk, or disable database verification. Releases before 3.1.0 staged in the Core container's `/tmp`, which Home Assistant OS keeps in RAM; update if you still see this on a system with plenty of disk space,
 - `verification_timeout` or `database_timeout`: check storage performance and load, then deliberately raise the timeout.
 
 An aborted result does not prove corruption.
 
 ## Manual check is unavailable
 
-Only administrators can start it. A regular backup must exist, no other check may be running, and the configured cooldown must have expired.
+Only administrators can start it. A regular backup must exist, no other check may be running, the configured cooldown must have expired, and the native backup manager must be idle. While Home Assistant creates, receives, or restores a backup the request is refused with a clear message; automatic checks simply retry on the next refresh.
+
+## Staging directory is rejected
+
+The optional staging directory must be an absolute path to an existing, writable real directory. Symbolic links, files, the configuration root, `.storage`, `backups`, and `tmp_backups` are rejected. Create the directory first, then enter its path. Leave the field empty to return to the automatic location `.cache/backup_checkup` inside the configuration directory.
 
 ## Database verification fails
 
