@@ -118,6 +118,12 @@ the app is not required.
 | Maximum runner archive | 50 GB | 1–2048 GB | Maximum size of the internally uploaded, already verified archive. |
 | Maximum runner expanded size | 250 GB | 1–8192 GB | Hard limit for the temporary extracted configuration. |
 | Runner startup timeout | 20 min | 2–60 min | Maximum wait for the isolated Home Assistant instance to become ready. |
+| Runner check interval | 5 min | 0–60 min | Background reachability check for the runner. `0` checks only when the panel is opened and before a runtime test. |
 
 Runner 2 still enforces these ranges independently. Only one runtime test can
 run at a time. See [[Runtime-Runner]] for details.
+
+The check interval is part of the runtime profile, so switching the performance
+profile also sets it: 15 minutes for energy saving, 5 for the appliance and
+performance profiles, and 2 for the server profile. The custom runtime step of
+the setup assistant and the options flow expose the same value.
