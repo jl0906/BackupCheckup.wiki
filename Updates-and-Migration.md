@@ -29,6 +29,50 @@ The runner has its own version line and does not need to match the integration.
 Update it only when the BackupCheckup release notes explicitly require a newer
 runner or protocol.
 
+## Release 3.2.1
+
+3.2.1 fixes verification being skipped with `backup_in_progress` directly after
+a Home Assistant restart. The native backup manager reports `blocked` until
+Home Assistant has finished starting, and BackupCheckup 3.1.0 to 3.2.0 treated
+that start phase like a running backup. Now only creating, receiving, or restoring a
+backup blocks a check, and a skipped check records the backup manager state in
+the activity log. Adaptive polling uses the same three states.
+
+The Runtime Runner now ships its own `CHANGELOG.md`, so Home Assistant can show
+its release notes in the app update dialog. The runner itself is unchanged:
+runner 2 remains the minimum, runner 3 stays recommended, and no runner update
+is required.
+
+The configuration entry schema stays at version 17; no migration runs. After
+the HACS update, restart Home Assistant completely and reload the browser or
+Companion App so the `backup-checkup-panel-3.2.1-r1.js` module is loaded.
+
+## Release 3.2.0
+
+3.2.0 replaces the derived progress display with a measured one. The structural
+check reports the bytes it has really read, so the percentage rises continuously
+during the archive scan instead of stalling at 95 %. Steps that cannot be
+measured are shown as indeterminate with a runtime and a sign of life.
+
+The optional Runtime Runner is now monitored. A new connectivity binary sensor,
+an Expert sensor and button, and the `backup_checkup.check_runner` action report
+whether it answers. If it does not, the runtime test is no longer started at all
+and reports `not_started` instead of an inconclusive result.
+
+The configuration entry schema moves to version 17. Existing settings migrate
+automatically; the new **Runner check interval** starts at five minutes.
+
+Runner 3 is recommended but not required. Without it the runtime test keeps
+working and shows its phases, and the panel shows a **Runner 3 recommended**
+chip together with a warning repair issue.
+
+The panel overview was rebuilt around three status cards and now renders a menu
+button in narrow layouts, so the Home Assistant sidebar can be opened by tapping
+on a phone in portrait orientation.
+
+Automations keep working: `progress_percent`, `stage`, and `stages` remain
+available as aliases next to the new `steps` and `overall_percent` attributes.
+
 ## Release 3.1.0
 
 3.1.0 fixes structural verification on Home Assistant OS aborting with
@@ -127,6 +171,10 @@ in all newer versions.
 4. Restart Home Assistant.
 
 Keep the BackupCheckup config entry to preserve entity IDs and dashboard references. Newer optional stored fields can be ignored by older releases and never modify Home Assistant backups.
+
+## Release 3.0.10
+
+3.0.10 is an organizational release based on 3.0.9. User documentation moved from the repository into this Wiki. The README now contains only the product summary, HACS installation, runner note, and canonical Wiki link. Runtime and security fixes from 3.0.9 remain included.
 
 ## Problem after an update
 
