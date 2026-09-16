@@ -93,14 +93,67 @@ The optional activity journal shows steps such as inventory refresh, download, e
 
 The bounded journal can remain memory-only or be persisted for 1–30 days. Administrators can filter, export, and clear it.
 
+## Live progress
+
+Starting with 3.2.0 both long-running jobs report a single, typed progress model
+instead of a percentage derived from log entries.
+
+The structural check is divided into eight steps: prepare, select copy,
+download, read archive, inner archives, database check, evaluate, and clean up.
+The isolated runtime test uses seven: prepare runner, upload backup, unpack
+backup, start Home Assistant, wait for response, clean up runner, and finish.
+Every step carries a fixed weight; the overall percentage is the sum of the
+finished steps plus the measured share of the running one.
+
+Measured steps report real counters. The download and the archive scan report
+bytes, the inner-archive step reports processed archives, and the runner reports
+the uploaded and unpacked bytes. The overall percentage therefore rises
+continuously while the archive is read.
+
+### Steps that cannot be measured
+
+Some work provides no measurable amount: SQLite's `PRAGMA integrity_check`
+returns a single answer, and a starting Home Assistant instance is opaque until
+it responds. These steps are shown as **indeterminate**: the bar pulses, the
+percentage stays at the start of that phase, and the card shows how long the
+step has been running and when the last sign of life arrived. No percentage is
+estimated from elapsed time.
+
+If no sign of life arrives for more than 30 seconds the timing line turns
+yellow, after two minutes red. The job itself keeps running until its configured
+timeout.
+
+A failed, aborted, or inconclusive job keeps the position it really reached. The
+bar never jumps to 100 % to signal that something ended.
+
+### Live log and progress
+
+Progress reaches the activity journal at most once per completed tenth of a
+measured step, so a multi-hour check can no longer flood the bounded buffer. The
+log tab hides these progress records by default; the **Hide progress** filter
+shows them. While a check runs, the log tab offers a shortcut back to the live
+card on the overview.
+
 ## Sidebar panel
 
 The optional panel contains four sections:
 
-- **Overview:** Health Score, status, recommendation, newest backup, storage, and active problems
-- **Recovery:** Recovery Score, evidence level, risks, inventory comparison, protection check, runner, preparedness, and emergency plan
+- **Overview:** hero with Health Score and the two main actions, three equal
+  status cards for Backups, Integrity check, and Runner & restore test, then
+  problems, recommendation, storage locations, and collapsible health details
+- **Recovery:** Recovery Score, evidence level, risks, inventory comparison, one
+  combined protection check with a structure and a runtime section, preparedness,
+  and emergency plan
 - **Settings:** every integration option for administrators
 - **Live log:** filterable activity events and export
+
+Both check cards show the live block described above while a job runs, and the
+last result when none does. The runner card additionally shows whether the
+optional runner answers, its version, a **Runner 3 recommended** chip when an
+older runner is connected, and a **Check now** button.
+
+On a narrow screen the panel shows a menu button that opens the Home Assistant
+sidebar, and the tab bar scrolls instead of widening the page.
 
 The panel is an additional interface. Monitoring continues when it is disabled.
 
