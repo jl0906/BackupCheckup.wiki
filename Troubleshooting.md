@@ -16,8 +16,8 @@
 4. For manual installs, replace the complete integration directory.
 5. In browser network tools, confirm the versioned `backup-checkup-panel` module returns HTTP 200.
 
-For 3.0.14, the working module URL ends in `backup-checkup-panel-3.0.14-r1.js`
-and defines `backup-checkup-panel-v3-0-14-r1`. If an older module is still
+For 3.2.1, the working module URL ends in `backup-checkup-panel-3.2.1-r1.js`
+and defines `backup-checkup-panel-v3-2-1-r1`. If an older module is still
 shown, replace the complete integration directory, restart Home Assistant, and
 reload the browser or Companion App.
 
@@ -73,7 +73,29 @@ An aborted result does not prove corruption.
 
 ## Manual check is unavailable
 
-Only administrators can start it. A regular backup must exist, no other check may be running, the configured cooldown must have expired, and the native backup manager must be idle. While Home Assistant creates, receives, or restores a backup the request is refused with a clear message; automatic checks simply retry on the next refresh.
+Only administrators can start it. A regular backup must exist, no other check may be running, the configured cooldown must have expired, and the native backup manager must not be creating, receiving, or restoring a backup. While Home Assistant creates, receives, or restores a backup the request is refused with a clear message; automatic checks simply retry on the next refresh.
+
+## Verification skipped with `backup_in_progress`
+
+BackupCheckup never stages a verification copy while Home Assistant's backup
+manager works on a backup. Exactly three manager states block a check:
+
+- `create_backup`: a backup is being created,
+- `receive_backup`: an uploaded backup is being received,
+- `restore_backup`: a backup is being restored.
+
+Manual and simulation requests are refused, and automatic checks retry on the
+next refresh. The activity log entry (`integrity_check_request` or
+`integrity_check_schedule`, outcome `skipped`) shows the **Backup manager
+state** that caused the skip. Wait until the native backup page no longer shows
+the operation, then start the check again.
+
+Directly after a restart the manager reports `blocked` until Home Assistant has
+finished starting. BackupCheckup 3.1.0 to 3.2.0 treated this start phase like a
+running backup and skipped checks with `backup_in_progress` although no backup
+was running. This was a bug and is fixed in 3.2.1: `blocked` no longer blocks
+verification. As before, `idle`, `unknown`, and `unavailable` do not block it
+either.
 
 ## Staging directory is rejected
 
@@ -90,6 +112,51 @@ BackupCheckup creates a Repair. Check filesystem permissions and disk errors, th
 ## Notification test button is unavailable
 
 Enable mobile notifications and select at least one enabled Companion App `notify` entity. Disabled, removed, or unrelated notification services are rejected.
+
+## Sidebar cannot be opened on a phone
+
+Open the panel and tap the menu button at the top left. In a narrow layout the
+panel renders it next to the BackupCheckup icon; it opens the Home Assistant
+sidebar without an edge swipe.
+
+If the swipe gesture itself does not work, check that the page does not scroll
+sideways: at 360 pixels width `document.scrollingElement.scrollWidth` must not
+be larger than `clientWidth`. Verify it in the browser developer tools with the
+device toolbar set to 360 × 800:
+
+```js
+document.scrollingElement.scrollWidth <= document.scrollingElement.clientWidth
+```
+
+The expected result is `true`. A `false` result means another card or dashboard
+element is wider than the screen.
+
+## Runner is not reachable and the test was not started
+
+The runtime test reports **Not started** with an error code when the runner did
+not answer before the upload. This is not an inconclusive result: nothing was
+transferred and nothing was executed.
+
+1. Check that the **BackupCheckup Runtime Runner** app is installed and started.
+2. Press **Check now** on the runner card, or run `backup_checkup.check_runner`.
+3. Watch `binary_sensor.backup_checkup_runtime_runner`.
+4. Run **Check backup protection** again once the runner is online.
+
+Error codes: `runner_unavailable` (no answer), `runner_protocol_mismatch`
+(different protocol), `runner_too_old` (update required), `runner_tls_invalid`
+(certificate cannot be verified), and `runner_create_failed` (the runner refused
+the run).
+
+## A step shows no percentage
+
+The SQLite database check and the isolated Home Assistant start provide no
+measurable amount of work. They are shown as indeterminate with a pulsing bar,
+the runtime, and the last sign of life. This is intentional: BackupCheckup does
+not estimate a percentage from elapsed time.
+
+If the sign of life is older than 30 seconds the line turns yellow, after two
+minutes red. The job still ends at its configured timeout, so wait for
+`verification_timeout_minutes` or `runtime_timeout_minutes` before intervening.
 
 ## Runner is not detected
 
