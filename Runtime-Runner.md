@@ -20,7 +20,7 @@ The App Store reads `runtime_runner` from the repository's default branch, not f
 The app log must show the expected version, for example:
 
 ```text
-runner initialized version=2 isolation_available=True
+runner initialized version=3 isolation_available=True
 ```
 
 ## Runtime-test sequence
@@ -67,6 +67,72 @@ longer stores or reads app options.
 
 The controller needs `NET_ADMIN` and `SYS_ADMIN` only to create and initialize the network namespace. These capabilities are not inherited by restored Home Assistant.
 
+## Reachability monitoring
+
+BackupCheckup 3.2.0 keeps track of whether the runner actually answers, instead
+of only remembering that one was discovered once.
+
+The read-only health request is sent:
+
+- once at startup, directly after discovery,
+- on a configurable interval (default five minutes, `0` disables it),
+- whenever the panel is opened or the Overview or Recovery tab is selected,
+- immediately before every runtime test,
+- on demand through `button.backup_checkup_check_runner` or the
+  `backup_checkup.check_runner` action.
+
+The result is published by `binary_sensor.backup_checkup_runtime_runner`
+(`connectivity`) and, in Expert mode, by `sensor.backup_checkup_runtime_runner`
+with the states `online`, `offline`, `not_configured`, and `incompatible`.
+Neither the runner address nor its token appears in any state, attribute, log
+line, or repair message.
+
+If the runner does not answer, the runtime test is **not started**. The result
+is reported as `not_started` with the matching error code instead of an
+inconclusive result for a test that never ran. The same applies to every
+failure before the upload, including a runner that is already busy with another
+test. A connection that breaks while the isolated instance is already running
+stays `inconclusive`, because the outcome of that test is genuinely unknown.
+
+Supervisor discovery is watched continuously while the runner is unreachable, so
+a reinstalled app with a new token and certificate is adopted automatically. If
+the app stops being announced for three cycles, a repair issue is created.
+
+## Version policy
+
+| Runner | Support |
+| --- | --- |
+| 1 and older | rejected with `runner_too_old` and a repair issue |
+| 2 | supported; coarse phases only, no measured step progress |
+| 3 | recommended; live step progress, boot events, extended health |
+
+The integration reports the minimum and the recommended runner version through
+`MIN_RUNNER_VERSION` and `RECOMMENDED_RUNNER_VERSION`. A connected runner 2
+creates the warning repair issue **Runtime Runner update recommended** and shows
+a **Runner 3 recommended** chip in the panel. Everything keeps working; only the
+live detail is missing.
+
+Protocol 2 is unchanged in runner 3. The new fields are additive, so a runner 3
+also works with BackupCheckup 3.1.0, which simply ignores them.
+
+## Runner 3 status fields
+
+`GET /v1/runs/{id}` additionally returns:
+
+- `runner_version` and `protocol`,
+- `step`: the running step with `state`, `determinate`, `percent`, `done`,
+  `total`, `unit`, `started_at`, and `heartbeat_at`,
+- `steps`: every step with its state,
+- `events`: the reached boot milestones `sandbox_preflight_ok`,
+  `process_started`, `port_listening`, and `http_responding`.
+
+`progress_percent` remains available for protocol-2 clients and is calculated
+from the same step weights the integration uses.
+
+`GET /v1/health` additionally returns `runner_version`, `capabilities`
+(`step_progress`, `boot_events`), `uptime_seconds`, and `active_runs`. It never
+returns paths or host information.
+
 ## Settings
 
 Starting with BackupCheckup 3.0.14 and runner 2, these settings are managed
@@ -79,6 +145,7 @@ each new test, so changing them does not require an app restart.
 | `maximum_archive_gb` | 50 | 1–2048 | Rejects larger uploads. |
 | `maximum_expanded_gb` | 250 | 1–8192 | Stops extraction beyond this limit. |
 | `runtime_timeout_minutes` | 20 | 2–60 | Stops an instance that does not become ready. |
+| `runner_health_interval_minutes` | 5 | 0–60 | Background reachability check; `0` checks only on demand. |
 
 The child additionally has an 8 GiB virtual-address-space limit and a 2 GiB file-size limit. These retain hard boundaries without unnecessarily rejecting large but valid Home Assistant backups during startup.
 
@@ -86,6 +153,7 @@ The child additionally has an 8 GiB virtual-address-space limit and a 2 GiB file
 
 - **Runner not available:** no connected compatible app
 - **Not run:** no runtime test for the current backup
+- **Not started:** the runner did not answer, so no test was started
 - **Running:** upload, extraction, boot, or probing is active
 - **Runtime start verified:** Recovery Mode, isolation, and readiness were confirmed
 - **Failed:** Home Assistant exited or never became ready
@@ -99,8 +167,13 @@ Stable error codes distinguish memory limit, file limit, permission failure, mis
 The integration and runner use separate update paths and independent versions.
 A HACS update does not replace the app, but the runner no longer needs an update
 for every integration release. Update it only when the release notes name a new
-runner or protocol version.
+runner or protocol version. Every runner version is described in the app's own
+`CHANGELOG.md`, which Home Assistant shows in the app update dialog.
 
 BackupCheckup 3.0.14 requires a one-time update to runner 2 because it moves
 the limits into the integration and introduces protocol 2. Future integration
 updates can continue using runner 2 until a runner change is announced.
+
+BackupCheckup 3.2.0 recommends, but does not require, runner 3. Without the
+update the runtime test keeps working and shows its phases; live step progress,
+boot events, and the extended health details need runner 3.
