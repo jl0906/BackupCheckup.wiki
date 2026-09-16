@@ -38,6 +38,20 @@ action: backup_checkup.test_notification
 
 Notifications must be enabled and at least one valid target selected.
 
+## `backup_checkup.check_runner`
+
+Contacts the optional Runtime Runner add-on and refreshes its reachability,
+protocol, and version state. The action is read-only, never starts a runtime
+test, and never logs the runner address or token. Administrator access is
+required.
+
+```yaml
+action: backup_checkup.check_runner
+```
+
+The result appears in `binary_sensor.backup_checkup_runtime_runner` and, in
+Expert mode, in `sensor.backup_checkup_runtime_runner`.
+
 ## `backup_checkup.clear_activity_log`
 
 Clears both the memory buffer and, when enabled, the persisted live log.
