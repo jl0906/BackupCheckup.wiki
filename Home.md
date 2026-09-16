@@ -34,4 +34,3 @@ The integration runs locally, never changes a backup, and never restores data to
 
 The integration and sidebar panel include English, German, Dutch, Polish, Swedish, Italian, French, Danish, and Spanish. This Wiki is the canonical English documentation.
 
-
