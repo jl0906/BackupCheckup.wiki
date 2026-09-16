@@ -47,8 +47,9 @@ Age sensors remain at `0 d` until 24 hours have elapsed. Exact timestamps and pr
 | `sensor.backup_checkup_recovery_readiness` | 0–100 score with checks, deductions, inventory, comparison, and preparedness |
 | `sensor.backup_checkup_recovery_status` | `ready`, `limited`, `insufficient`, or `unknown` |
 | `sensor.backup_checkup_recovery_recommendation` | highest-priority recovery action |
-| `sensor.backup_checkup_restore_simulation_status` | structural protection-check state and stages |
-| `sensor.backup_checkup_runtime_test_status` | optional isolated runner-test state |
+| `sensor.backup_checkup_restore_simulation_status` | structural protection-check state, live steps, and overall percentage |
+| `sensor.backup_checkup_runtime_test_status` | optional isolated runner-test state, live steps, and overall percentage |
+| `sensor.backup_checkup_runtime_runner` | Expert: `online`, `offline`, `not_configured`, or `incompatible` |
 | `sensor.backup_checkup_last_restore_test` | documented external restore-test timestamp |
 
 ## Analytics sensors
@@ -100,6 +101,8 @@ Age sensors remain at `0 d` until 24 hours have elapsed. Exact timestamps and pr
 - `external_dependency_unprotected`
 - `restore_test_overdue`
 - `recovery_plan_incomplete`
+- `runtime_runner` (`connectivity`; `on` when the last runner health check
+  succeeded, unavailable while no runner connection is configured)
 
 ## Buttons
 
@@ -110,6 +113,34 @@ Age sensors remain at `0 d` until 24 hours have elapsed. Exact timestamps and pr
 | `button.backup_checkup_refresh` | immediately reloads inventory and evaluation |
 | `button.backup_checkup_test_notification` | sends a test notification when targets are configured |
 | `button.backup_checkup_clear_activity_log` | clears the active journal |
+| `button.backup_checkup_check_runner` | Expert: checks the optional Runtime Runner immediately |
+
+## Progress attributes
+
+`sensor.backup_checkup_restore_simulation_status` and
+`sensor.backup_checkup_runtime_test_status` carry the complete progress model.
+`sensor.backup_checkup_recovery_readiness` exposes the same dictionaries as
+`restore_simulation` and `runtime_test`.
+
+| Attribute | Meaning |
+| --- | --- |
+| `overall_percent` | weighted overall percentage, never decreasing inside one run |
+| `current_step` | key of the running step |
+| `determinate` | `false` while the running step reports no measurable progress |
+| `steps` | list of all steps with `key`, `state`, `determinate`, `percent`, `done`, `total`, `unit`, `started_at`, `finished_at`, `heartbeat_at`, and `detail` |
+| `heartbeat_at` | last sign of life of the running step |
+| `error_code` | stable error code of a failed or not-started job |
+| `source` | `integration` or `runner` |
+| `runner_version` | reported runner version of a runtime test |
+
+`progress_percent`, `stage`, and `stages` remain available as aliases for
+automations written against 3.1.0. Step states are `pending`, `running`,
+`passed`, `failed`, `skipped`, or `inconclusive`.
+
+The runner entities additionally report `runner_version`, `protocol`,
+`isolation_available`, `last_checked`, `error_code`, `update_recommended`,
+`discovered`, and `check_source` (`startup`, `interval`, `panel`, `pre_run`, or
+`manual`).
 
 ## Storage-location devices
 
