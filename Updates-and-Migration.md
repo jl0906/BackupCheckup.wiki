@@ -29,6 +29,29 @@ The runner has its own version line and does not need to match the integration.
 Update it only when the BackupCheckup release notes explicitly require a newer
 runner or protocol.
 
+## Release 3.2.2
+
+3.2.2 stops the recorder warning that state attributes of the activity log and
+recovery readiness sensors exceed 16384 bytes. The large detail attributes of
+the affected entities are no longer written to the recorder database and
+therefore no longer appear in long-term attribute history; they remain
+available live in `hass.states`, in templates, in the websocket API, and in the
+panel. The entity states themselves are still recorded, and the long-term
+statistics of `sensor.backup_checkup_recovery_readiness` are unchanged.
+
+3.2.2 also stops the "problem detected" push notification that arrived on every
+Home Assistant restart and was resolved again minutes later. Push notifications
+and health repair issues now wait for the finished start plus 120 seconds, and
+a newly detected problem set is only pushed when a second check about three
+minutes later still reports it. Entity states are not delayed; only the
+notification and the repair issues wait. Recovery messages and the test
+notification are still sent immediately. Both delays are fixed constants and
+are not configurable.
+
+The configuration entry schema stays at version 17; no migration runs. Entity
+IDs and unique IDs are unchanged. Runner 2 remains the minimum, runner 3 stays
+recommended, and no runner update is required.
+
 ## Release 3.2.1
 
 3.2.1 fixes verification being skipped with `backup_in_progress` directly after
