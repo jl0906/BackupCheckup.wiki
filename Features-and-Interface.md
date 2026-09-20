@@ -83,9 +83,15 @@ Deep verification temporarily extracts the included Home Assistant database and 
 
 When enabled, BackupCheckup synchronizes Home Assistant Repairs for important conditions such as missing, stale, incomplete, or non-redundant backups, storage failures, integrity problems, and failed temporary cleanup. Resolving a problem removes the corresponding Repair.
 
+After a Home Assistant restart, health repair issues are synchronized only once Home Assistant has started plus a fixed 120 seconds, so storage agents that register late during the start phase do not create Repairs that resolve themselves.
+
 ## Mobile notifications
 
 Localized messages are sent to selected Companion App targets when an active problem group first appears or changes. An unchanged condition is not resent at every poll. An optional recovery message is sent when all previously reported problems are resolved.
+
+Starting with 3.2.2 two delays protect against false alarms. After a Home Assistant restart, notifications wait until Home Assistant has started plus 120 seconds, because storage agents of other integrations register during the start phase. A newly detected problem is then confirmed by a second check about 3 minutes later before it is pushed, so a short storage or network dropout does not produce a problem/resolved pair.
+
+Recovery messages and the test notification are sent immediately. Entity states are not delayed; the sensors show the current snapshot the whole time, and only the push notification waits. Both delays are fixed constants and cannot be configured.
 
 ## Privacy-safe live log
 
