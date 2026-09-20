@@ -36,7 +36,9 @@ Sends one localized test message to all configured Companion App targets.
 action: backup_checkup.test_notification
 ```
 
-Notifications must be enabled and at least one valid target selected.
+Notifications must be enabled and at least one valid target selected. The test
+message is sent immediately and is not affected by the start hold or the
+confirmation window that 3.2.2 applies to problem notifications.
 
 ## `backup_checkup.check_runner`
 
