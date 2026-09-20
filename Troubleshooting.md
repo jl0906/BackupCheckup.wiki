@@ -205,6 +205,47 @@ uploaded backup or extracted files.
 
 Inspect `sensor.backup_checkup_health_score` attributes. `raw_deductions` shows every signal, `deductions` the applied values, and `suppressed_correlated_deductions` symptoms not counted twice.
 
+## Recorder warning about state attributes
+
+Home Assistant logs a warning from `homeassistant.components.recorder.db_schema`:
+
+```text
+State attributes for sensor.backup_checkup_recovery_readiness exceed maximum
+size of 16384 bytes. This can cause database performance issues; Attributes
+will not be stored
+```
+
+The same warning appears for `sensor.backup_checkup_activity_log`. Both
+entities carry the complete panel data as state attributes, and the recorder
+refuses to store an attribute row larger than 16 KiB.
+
+This is fixed in 3.2.2. The existing log lines stop after updating and
+restarting Home Assistant. Nothing was lost: the attributes remain available
+live in `hass.states`, in templates, in the websocket API, and in the panel,
+and only the recorder skips them, so they no longer appear in long-term
+attribute history. The entity states are still recorded, the long-term
+statistics of `sensor.backup_checkup_recovery_readiness` are unchanged, and no
+database cleanup is needed.
+
+## Problem notification after every restart
+
+Every Home Assistant restart sends **BackupCheckup: Problem detected** to the
+selected device, followed a few minutes later by **All previously reported
+backup problems have been resolved**.
+
+The first evaluation ran while Home Assistant was still starting. At that point
+the backup agents of other integrations are not registered yet and the native
+backup configuration can still be missing, so the first snapshot reported
+problems such as a storage error, a missing required location, a missing
+redundant copy, or a missing automatic schedule. The same cause briefly created
+Repairs entries.
+
+This is fixed in 3.2.2: notifications and health repair issues now wait until
+Home Assistant has started plus 120 seconds, and a newly detected problem has
+to be confirmed by a second check about three minutes later. No configuration
+change is needed, and both delays are fixed constants that cannot be
+configured.
+
 ## Thread-safety warning during adaptive polling
 
 The warning `hass.async_create_task from a thread other than the event loop` in
