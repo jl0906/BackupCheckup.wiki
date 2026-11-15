@@ -75,6 +75,35 @@ The structural phase:
 
 The older **Verify latest backup** action and button remain as compatibility aliases for the same protected pipeline.
 
+### Integrity warnings
+
+The `warnings` attribute of `sensor.backup_checkup_integrity_status` lists fixed
+codes. Any warning turns **Valid** into **Valid with warnings**; none of them
+means the archive is corrupt. The panel names them next to the warning count.
+
+| Warning | Meaning |
+| --- | --- |
+| `checksum_changed` | The same backup has a different SHA-256 than at its last check. |
+| `storage_copy_size_mismatch` | The storage locations report different sizes for the same backup. |
+| `reported_size_mismatch` | The downloaded copy has a different size than its storage location reported. |
+| `alternate_storage_copy_used`, `storage_copy_verification_failed` | Another copy of the backup failed and a second location was verified instead. |
+| `unexpected_inner_archives_<n>` | The backup contains inner archives that its metadata does not declare. |
+| `archive_links_unsafe` | Since 3.2.3. The backup contains a symbolic or hard link with an unsafe target. |
+| `archive_members_skipped` | Since 3.2.3. The backup contains special files such as FIFOs or device nodes. |
+
+A link target is **safe** when it is relative, not empty, and stays inside the
+archive after it has been resolved from the folder of the link. It may only
+climb with leading `..` segments (`../../deps/x` is fine, `x/../..` is not),
+because a named segment could itself be a link. Absolute targets such as
+`/etc/passwd` and targets that leave the archive such as `../../../etc/passwd`
+are **unsafe**. An entry stored below a link is rejected as an unsafe path by
+both sides, because extracting it would write through the link.
+
+Links are common in Home Assistant configurations and a safe link raises no
+warning. Entries that are neither files nor directories are never counted in
+`file_count`. The [Runtime Runner](Runtime-Runner#archive-member-policy)
+applies exactly the same policy when it extracts the backup.
+
 ## SQLite database verification
 
 Deep verification temporarily extracts the included Home Assistant database and runs SQLite `PRAGMA integrity_check`. This requires additional time and temporary space. The production database is never opened or modified.
@@ -155,7 +184,7 @@ The optional panel contains four sections:
 
 Both check cards show the live block described above while a job runs, and the
 last result when none does. The runner card additionally shows whether the
-optional runner answers, its version, a **Runner 3 recommended** chip when an
+optional runner answers, its version, a **Runner 4 recommended** chip when an
 older runner is connected, and a **Check now** button.
 
 On a narrow screen the panel shows a menu button that opens the Home Assistant

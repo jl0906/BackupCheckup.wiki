@@ -1,9 +1,11 @@
 # Updates and Migration
 
-## Safe update through HACS
+## Safe update through the Marketplace (HACS)
+
+Since Home Assistant 2026.11 the Marketplace is built in under **Settings → Marketplace**; on Home Assistant 2026.10 and older it is the separately installed HACS.
 
 1. Create a native Home Assistant backup.
-2. Install the BackupCheckup update in HACS.
+2. Install the BackupCheckup update in the Marketplace (HACS).
 3. Restart Home Assistant completely.
 4. Reload the browser or Companion App.
 5. Check the integration version.
@@ -28,6 +30,46 @@ The runner is read from `runtime_runner` on the default branch. After a reposito
 The runner has its own version line and does not need to match the integration.
 Update it only when the BackupCheckup release notes explicitly require a newer
 runner or protocol.
+
+## Release 3.2.3
+
+3.2.3 fixes the runtime test of backups that contain symbolic or hard links
+inside `homeassistant.tar`. The structural verification and the Runtime Runner
+now apply the same member policy: safe relative links are accepted, unsafe
+links and special files are skipped and reported. A backup with such entries
+is reported as **Valid with warnings** through the new warning codes
+`archive_links_unsafe` and `archive_members_skipped`; a backup that only
+contains safe links stays **Valid**.
+
+The runtime-test part of the fix needs **Runtime Runner 4**. Update the app
+after updating the integration: refresh the App Store, install runner 4, and
+restart it. Runner 3 keeps working for backups without links and fails with
+`unsupported_archive_member` on backups with links; the panel explains that
+code and shows a **Runner 4 recommended** chip together with the warning repair
+issue. The structural verification fix needs no runner update.
+
+3.2.3 also removes the line "Reason: The operation could not be completed." that
+the live log showed for a passed runtime test, and translates the failure codes
+of the runner in the panel and in the `error_code` attribute of
+`sensor.backup_checkup_runtime_test_status`. A code without a translation is
+shown as readable text instead of a generic message.
+
+The configuration entry schema stays at version 17; no migration runs and no
+option was added. Entity IDs and unique IDs are unchanged. Runner 2 remains the
+minimum, runner 4 is recommended, and protocol 2 is unchanged.
+
+3.2.3 is the first ZIP release. The Marketplace (HACS) now installs the release
+asset `backup_checkup.zip` instead of the repository source. Nothing changes
+for an update through the Marketplace (HACS). For a manual installation,
+extract `backup_checkup.zip` into `/config/custom_components/backup_checkup`;
+the archive contains the integration files directly. Releases up to 3.2.2 have
+no such asset.
+
+This documentation now says **Marketplace (HACS)**. Home Assistant 2026.11
+builds HACS in as the Marketplace under **Settings → Marketplace** and removes
+the separate HACS integration during the update; BackupCheckup stays installed
+and keeps receiving updates. On Home Assistant 2026.10 and older, use HACS as
+before.
 
 ## Release 3.2.2
 
@@ -207,6 +249,6 @@ Check:
 - integration and runner versions,
 - browser or Companion App cache,
 - complete replacement of the integration directory,
-- HACS and App Store updates as separate operations.
+- Marketplace (HACS) and App Store updates as separate operations.
 
 See [[Troubleshooting]] for further steps.

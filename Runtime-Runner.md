@@ -15,7 +15,7 @@ Structural verification proves that the archives and files are readable. The run
 5. Wait for Home Assistant to pass the discovered runner to BackupCheckup.
 6. Run **Check backup protection** again.
 
-The App Store reads `runtime_runner` from the repository's default branch, not from the HACS release archive. After a runner update, refresh the App Store and install the offered app update.
+The App Store reads `runtime_runner` from the repository's default branch, not from the Marketplace (HACS) release archive. After a runner update, refresh the App Store and install the offered app update.
 
 The app log must show the expected version, for example:
 
@@ -34,6 +34,36 @@ runner initialized version=3 isolation_available=True
 7. An internal readiness probe waits for the temporary HTTP endpoint.
 8. The process stops and the upload, configuration, password, and logs are removed.
 9. Only bounded, signed evidence is returned to the integration.
+
+## Archive member policy
+
+The structural verification of the integration and the extraction of the
+runner apply one policy, so both always reach the same verdict on one backup.
+
+| Archive member | Structural verification (integration) | Extraction (runner 4) |
+| --- | --- | --- |
+| File, directory | read and counted | restored |
+| Symbolic link with a safe target | counted, no warning | recreated with its original relative target |
+| Symbolic link with an unsafe target | counted, warning `archive_links_unsafe` | skipped and counted, the test continues |
+| Hard link | counted | restored as a private copy of its already extracted target; skipped when that target is missing |
+| FIFO, character or block device, anything else | counted, warning `archive_members_skipped` | skipped and counted, the test continues |
+
+A link target is **safe** when it is relative, not empty, and stays inside the
+archive after it has been resolved from the folder of the link. It may only
+climb with leading `..` segments (`../../deps/x` is fine, `x/../..` is not),
+because a named segment could itself be a link. Absolute targets such as
+`/etc/passwd` and targets that leave the archive such as `../../../etc/passwd`
+are **unsafe**. An entry stored below a link is rejected as an unsafe path by
+both sides, because extracting it would write through the link.
+
+A recreated link can only point at a location inside the temporary extraction
+folder. A link to an entry that was not extracted is a dangling link, not a way
+out of that folder. The runner logs the type of every skipped entry and the
+three counters, never a name or a path.
+
+This policy needs **runner 4**. Runner 3 and older stop with
+`unsupported_archive_member` at the first link. Backups without links behave
+the same on every runner version.
 
 ## Storage lifecycle
 
@@ -104,16 +134,19 @@ the app stops being announced for three cycles, a repair issue is created.
 | --- | --- |
 | 1 and older | rejected with `runner_too_old` and a repair issue |
 | 2 | supported; coarse phases only, no measured step progress |
-| 3 | recommended; live step progress, boot events, extended health |
+| 3 | supported; live step progress, boot events, extended health; cannot test backups that contain link entries |
+| 4 | recommended since BackupCheckup 3.2.3; additionally tests backups with symbolic or hard links |
 
 The integration reports the minimum and the recommended runner version through
-`MIN_RUNNER_VERSION` and `RECOMMENDED_RUNNER_VERSION`. A connected runner 2
+`MIN_RUNNER_VERSION` and `RECOMMENDED_RUNNER_VERSION`. A connected runner 2 or 3
 creates the warning repair issue **Runtime Runner update recommended** and shows
-a **Runner 3 recommended** chip in the panel. Everything keeps working; only the
-live detail is missing.
+a **Runner 4 recommended** chip in the panel. Everything keeps working; with
+runner 2 the live detail is missing, and with runner 2 or 3 a backup that
+contains links fails the runtime test with `unsupported_archive_member`.
 
-Protocol 2 is unchanged in runner 3. The new fields are additive, so a runner 3
-also works with BackupCheckup 3.1.0, which simply ignores them.
+Protocol 2 is unchanged in runner 3 and runner 4. The fields of runner 3 are
+additive, so it also works with BackupCheckup 3.1.0, which simply ignores them.
+Runner 4 adds no field at all.
 
 ## Runner 3 status fields
 
@@ -165,7 +198,7 @@ Stable error codes distinguish memory limit, file limit, permission failure, mis
 ## Updating
 
 The integration and runner use separate update paths and independent versions.
-A HACS update does not replace the app, but the runner no longer needs an update
+A Marketplace (HACS) update does not replace the app, but the runner no longer needs an update
 for every integration release. Update it only when the release notes name a new
 runner or protocol version. Every runner version is described in the app's own
 `CHANGELOG.md`, which Home Assistant shows in the app update dialog.
@@ -177,3 +210,7 @@ updates can continue using runner 2 until a runner change is announced.
 BackupCheckup 3.2.0 recommends, but does not require, runner 3. Without the
 update the runtime test keeps working and shows its phases; live step progress,
 boot events, and the extended health details need runner 3.
+
+BackupCheckup 3.2.3 recommends, but does not require, runner 4. Runner 4 is
+needed to run the runtime test on a backup that contains symbolic or hard
+links; see [Archive member policy](#archive-member-policy).

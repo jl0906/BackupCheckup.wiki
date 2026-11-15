@@ -11,7 +11,7 @@ The integration runs locally, never changes a backup, and never restores data to
 
 ## Recommended starting points
 
-- [[Installation]] – requirements, HACS, and manual installation
+- [[Installation]] – requirements, Marketplace (HACS), and manual installation
 - [[Getting Started|Getting-Started]] – initial setup and the first backup protection check
 - [[Configuration]] – every available option and preset
 - [[Features and Interface|Features-and-Interface]] – monitoring, Health Score, panel, and live log
@@ -27,7 +27,7 @@ The integration runs locally, never changes a backup, and never restores data to
 
 - Home Assistant 2026.3.0 or newer
 - Administrator access for setup and manual verification actions
-- HACS for the recommended installation method
+- Marketplace (HACS) for the recommended installation method
 - Home Assistant OS only if the optional Runtime Runner is required
 
 ## Languages

@@ -3,7 +3,7 @@
 ## Integration cannot be found
 
 1. Confirm `/config/custom_components/backup_checkup/manifest.json` exists.
-2. Remove any accidental extra directory level from the release archive.
+2. Remove any accidental extra directory level from the release archive. `backup_checkup.zip` (3.2.3 and newer) contains the integration files directly; `manifest.json` must end up in `backup_checkup` itself.
 3. Restart Home Assistant completely.
 4. Clear the browser cache if necessary and search again under **Add integration**.
 5. Confirm Home Assistant 2026.3.0 or newer is installed.
@@ -58,6 +58,19 @@ The code `temporary_storage_unavailable` means the private working directory cou
 ### `valid_with_warnings`
 
 All archives were readable, but a non-blocking inconsistency was detected. Inspect the fixed warning codes in attributes or sanitized diagnostics.
+
+Since 3.2.3 two warnings describe entries that a restore would not reproduce:
+
+- `archive_links_unsafe`: the backup contains a symbolic or hard link whose
+  target is absolute or points outside the archive. The link is not followed
+  and the Runtime Runner skips it.
+- `archive_members_skipped`: the backup contains special files such as FIFOs or
+  device nodes. They carry no data and are skipped.
+
+Ordinary relative links, for example a `custom_components` folder linked to a
+development checkout, are accepted without a warning. See
+[Features and Interface](Features-and-Interface#integrity-warnings) for the
+full list.
 
 ### `aborted`
 
@@ -185,9 +198,54 @@ Stable codes include:
 - `home_assistant_exited`: another early process exit,
 - `sandbox_preflight_failed`: privilege separation could not be confirmed.
 
+Codes that describe the backup itself, translated in the panel since 3.2.3:
+
+- `unsafe_archive_path`, `archive_member_limit`, `archive_member_duplicate`,
+  `expanded_size_limit`: a safety limit of the runner stopped the extraction,
+- `homeassistant_archive_missing`, `homeassistant_archive_unreadable`,
+  `homeassistant_config_missing`, `archive_member_unreadable`: the Home
+  Assistant part of the backup is missing or cannot be read,
+- `backup_metadata_invalid`, `backup_metadata_missing`,
+  `backup_metadata_too_large`, `backup_metadata_unreadable`: `backup.json` is
+  not usable,
+- `password_required`: the backup is encrypted and no password is available,
+- `unsupported_archive_member`: only runner 3 and older, see the next section.
+
+A failure that the runner reports while answering a request carries the prefix
+`runner_`, for example `runner_archive_size_limit`.
+
 Increase the limits in **BackupCheckup → Settings → Runtime Runner** only when
 backup size and host resources justify it. The section appears only when the
 runner has been detected.
+
+## Runtime test fails with `unsupported_archive_member`
+
+The backup contains symbolic or hard links inside `homeassistant.tar`, for
+example a `custom_components` folder linked to a development checkout, linked
+add-on data, `deps`, or media. Runtime Runner 3 and older accept only regular
+files and directories and stop the extraction at the first link, although the
+structural verification reported the same backup as valid.
+
+Update the Runtime Runner app to **version 4** (App Store → refresh → update →
+restart). Runner 4 recreates safe relative links, skips unsafe links and
+special files, and continues the test. No change to the backup is needed.
+
+Starting with BackupCheckup 3.2.3 the structural verification applies the same
+policy without a runner update: safe links are accepted silently, and a backup
+with unsafe links or special files is reported as **Valid with warnings**
+(`archive_links_unsafe`, `archive_members_skipped`) instead of plain valid.
+
+## Live log shows "Reason: The operation could not be completed" on a passed runtime test
+
+This was a display error. The journal entry of a finished runtime test always
+carried an error-code field, filled with a placeholder when the test passed,
+and the panel rendered every value of that field as an error message. The
+result itself was correct: **Status: passed** was the real outcome.
+
+This is fixed in 3.2.3. A successful entry no longer carries an error code, the
+panel never renders an error text for a completed entry, and a failure code
+without a translation is shown as readable text instead of the generic message.
+Entries written by 3.2.2 are displayed correctly after the update as well.
 
 ## Runner storage appears too large
 

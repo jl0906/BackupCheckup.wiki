@@ -54,7 +54,7 @@ Restored Home Assistant has loopback only in a separate network namespace. It re
 
 ## Must the runner be updated separately?
 
-Only when the release notes require it. HACS and the App Store remain separate
+Only when the release notes require it. The Marketplace (HACS) and the App Store remain separate
 update paths, but runner 2 has an independent version and can be reused by
 later integration releases while protocol 2 remains compatible.
 

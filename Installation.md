@@ -1,22 +1,24 @@
 # Installation
 
-## Install through HACS
+## Install through the Marketplace (HACS)
 
-1. Open HACS in Home Assistant.
+Since Home Assistant 2026.11 the Marketplace is built in under **Settings → Marketplace**; on Home Assistant 2026.10 and older it is the separately installed HACS. The steps are the same in both.
+
+1. Open the Marketplace (HACS) in Home Assistant.
 2. Add `https://github.com/jl0906/BackupCheckup` as a custom repository in the **Integration** category.
 3. Install **BackupCheckup**.
 4. Restart Home Assistant completely.
 5. Open **Settings → Devices & services → Add integration**.
 6. Search for **BackupCheckup** and complete the guided setup.
 
-Direct HACS link:
+Direct Marketplace (HACS) link:
 
-[![Open BackupCheckup in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=jl0906&repository=BackupCheckup&category=integration)
+[![Open BackupCheckup in the Marketplace (HACS)](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=jl0906&repository=BackupCheckup&category=integration)
 
 ## Manual installation
 
-1. Download the release archive.
-2. Copy the complete `custom_components/backup_checkup` directory to `/config/custom_components/backup_checkup`.
+1. Download `backup_checkup.zip` from the GitHub release. Starting with 3.2.3 this asset contains the integration files directly, without a wrapping folder.
+2. Extract it into `/config/custom_components/backup_checkup`. For 3.2.2 and older, download the source archive of the release and copy its complete `custom_components/backup_checkup` directory there instead.
 3. Confirm that `/config/custom_components/backup_checkup/manifest.json` exists.
 4. Restart Home Assistant.
 5. Add BackupCheckup from **Settings → Devices & services**.
