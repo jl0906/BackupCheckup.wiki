@@ -312,6 +312,39 @@ the integration to 3.0.13 and restart Home Assistant completely. The listener
 is marked as an event-loop `@callback` in 3.0.13; changing polling options or
 disabling the runner is not required.
 
+## Saving settings in the panel logs `Error unloading entry BackupCheckup`
+
+Up to 3.2.4 the log shows `Error unloading entry BackupCheckup for
+backup_checkup` with `TypeError: a coroutine was expected, got True` whenever
+the integration is unloaded: after saving settings in the panel, after a
+manual reload, after changing options, and when the entry is disabled or
+removed. The integration registered the cancel function of its runner
+discovery task as an unload callback; that function returns `True`, which
+Home Assistant treats as a coroutine. The unload aborted, the entry stayed in
+the state "Failed to unload", and the reload did not set it up again.
+
+This is fixed in 3.2.5. On 3.2.4 and older, restart Home Assistant after
+saving; the saved settings are active after the restart.
+
+From 3.2.5 on, a reload that still fails or is refused after saving is logged
+as `BackupCheckup could not be reloaded after saving the panel settings` or
+`BackupCheckup was not reloaded after saving the panel settings`. The settings
+are stored in both cases; restart Home Assistant to apply them. The same
+messages end with `after connecting the Runtime Runner` when the reload that
+follows a newly discovered runner fails.
+
+## Home Assistant takes minutes to report that it has started
+
+Up to 3.2.4 the runner discovery loop of BackupCheckup counted as pending
+start-up work. The loop never finishes, so Home Assistant waited for its own
+time limit before it reported the start as complete, and logged
+`Setup timed out for bootstrap waiting on` with a task named
+`backup_checkup_runtime_runner_discovery`. This is fixed in 3.2.5, where the
+loop is a background task.
+
+The 120 second hold on notifications and health repair issues is unrelated:
+it begins only after Home Assistant has started and does not delay the start.
+
 ## Debug logging
 
 Temporarily add:

@@ -31,6 +31,27 @@ The runner has its own version line and does not need to match the integration.
 Update it only when the BackupCheckup release notes explicitly require a newer
 runner or protocol.
 
+## Release 3.2.5
+
+3.2.5 is a bug-fix release. Unloading the integration failed with
+`TypeError: a coroutine was expected, got True`, most visibly when settings
+were saved in the panel and the integration reloaded itself. The unload now
+completes, so saved settings are active without a restart and the previous
+instance stops its runner health monitor and adaptive polling.
+
+The release also hardens the shutdown itself: the runner discovery loop ends
+as soon as the coordinator begins to shut down, the activity log is written
+exactly once, and backup verification runs are background tasks that Home
+Assistant cancels on unload and on stop. If a reload after saving settings in
+the panel or after connecting a newly discovered runner fails, the log now
+says so and asks for a restart. Home Assistant also no longer waits for the
+discovery loop while it wraps up its start.
+
+After the update, restart Home Assistant completely and reload the browser or
+the Companion App so the new panel module is loaded. The configuration entry
+schema stays at version 17; no migration runs. Runner 2 remains the minimum,
+runner 4 stays recommended, and no runner update is required.
+
 ## Release 3.2.4
 
 3.2.4 is a maintenance release. Background requests of the panel, such as the
