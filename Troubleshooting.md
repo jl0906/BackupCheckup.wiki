@@ -49,6 +49,34 @@ Home Assistant could not supply the correct password. Check the Emergency Kit or
 
 Metadata, an outer or inner archive, a file, or the SQLite check failed. Keep the file for diagnosis, check a copy from another location, create and verify a new backup, and do not rely on the failed file as the only recovery point.
 
+#### Integrity check reports "Archive invalid" / corrupt right after the download
+
+Up to 3.2.5 a backup that includes the folder **Local apps/add-ons** was
+reported as `corrupt` with the reason **Archive invalid** a few seconds after
+the download, and the log showed `error_type=KeyError`. Home Assistant stores
+this folder as `addons/local` in the backup metadata, and the structural
+verification rejected every folder name that contains a slash. The backup
+itself was intact.
+
+This is fixed in 3.2.6. On 3.2.5 and older, deselect the folder
+**Local apps/add-ons** when creating the backup, or update the integration.
+
+From 3.2.6 on, the log line of a rejected copy ends with the internal reason
+code, for example `error_type=KeyError reason=backup_metadata_missing`, and
+the live log shows the same code as **Detail**. The code never contains paths
+or names. The most common codes:
+
+| Code | Meaning |
+| --- | --- |
+| `backup_metadata_missing` | The backup contains no `backup.json`. It is incomplete or its creation or upload was interrupted. |
+| `missing_expected_archives_count_N` | `N` add-ons or folders are listed in the metadata, but their archives are not in the backup. |
+| `database_path_invalid` | The Home Assistant database inside the backup is not a regular file at its expected path. |
+| `database_duplicate` | The backup contains the Home Assistant database more than once. |
+| `backup_metadata_folders_invalid` | The metadata lists a folder name that is not a safe relative name. |
+
+A foreign error without such a code, for example from the archive library, is
+logged with its error type only.
+
 ### `unreadable`
 
 Download or opening failed. Check reachability, permissions, free space in the verification staging directory, and the native storage agent. This result does not necessarily prove archive corruption.

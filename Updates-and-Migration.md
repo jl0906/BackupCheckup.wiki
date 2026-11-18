@@ -31,6 +31,23 @@ The runner has its own version line and does not need to match the integration.
 Update it only when the BackupCheckup release notes explicitly require a newer
 runner or protocol.
 
+## Release 3.2.6
+
+3.2.6 is a bug-fix release. A backup that includes the folder
+**Local apps/add-ons** was reported as corrupt with "Archive invalid" a few
+seconds after the download, although the backup was intact. Home Assistant
+stores this folder as `addons/local` in the backup metadata; folder names are
+now validated per path segment and mapped to the archive name `addons_local`.
+When a backup copy is rejected, the log and the live log additionally name
+the internal reason code.
+
+After the update, restart Home Assistant completely and reload the browser or
+the Companion App so the new panel module is loaded, then run
+**Check backup protection** again for a backup that was reported as corrupt.
+The configuration entry schema stays at version 17; no migration runs. Runner 2
+remains the minimum, runner 4 stays recommended, and no runner update is
+required.
+
 ## Release 3.2.5
 
 3.2.5 is a bug-fix release. Unloading the integration failed with

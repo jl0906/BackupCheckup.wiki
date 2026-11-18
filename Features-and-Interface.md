@@ -71,6 +71,8 @@ The structural phase:
 7. optionally checks the included SQLite database,
 8. stores only bounded evidence and removes temporary data.
 
+Every folder a Home Assistant backup can include is supported: Share, SSL, Media, and **Local apps/add-ons**. Home Assistant lists the last one as `addons/local` in the backup metadata, and its archive is named `addons_local`.
+
 **Valid** proves structural readability, not the availability of every external dependency. **Valid with warnings** means the archive was completely readable but a non-blocking inconsistency was detected. **Aborted** means a configured safety limit stopped the check and does not prove corruption.
 
 The older **Verify latest backup** action and button remain as compatibility aliases for the same protected pipeline.
